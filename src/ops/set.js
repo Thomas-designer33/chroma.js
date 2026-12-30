@@ -1,5 +1,6 @@
 import Color from '../Color.js';
 import { type } from '../utils/index.js';
+import { copyClipping } from '../utils/clip_rgb.js';
 
 Color.prototype.set = function (mc, value, mutate = false) {
     const [mode, channel] = mc.split('.');
@@ -33,10 +34,12 @@ Color.prototype.set = function (mc, value, mutate = false) {
                 throw new Error(`unsupported value for Color.set`);
             }
             const outMode = mode === 'rgba' ? 'rgb' : mode;
-            const out =
-                mode === 'rgba' && channel === 'a'
-                    ? new Color(src, outMode)
-                    : new Color(src, outMode).alpha(this.alpha(), true);
+            const out = new Color(src, outMode);
+            if (mode === 'rgba' && channel === 'a') {
+                copyClipping(this._rgb, out._rgb);
+            } else {
+                out.alpha(this.alpha(), true);
+            }
             if (mutate) {
                 this._rgb = out._rgb;
                 return this;

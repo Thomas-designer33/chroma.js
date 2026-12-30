@@ -16,6 +16,16 @@ describe('Setting RGBA channels', () => {
         expect(color.rgba(false)).toEqual([255, 0, 0, 0.75]);
     });
 
+    it('keeps clipping when setting only opacity, including in-place updates', () => {
+        const color = chroma.rgb(300, -10, 12.5, 0.8);
+        const result = color.set('rgba.a', '*0.5');
+        expect(result.clipped()).toBe(true);
+        expect(result._rgb._unclipped).toEqual([300, -10, 12.5, 0.4]);
+        expect(color.set('rgba.a', 2, true)).toBe(color);
+        expect(color.alpha()).toBe(1);
+        expect(color.clipped()).toBe(true);
+    });
+
     it('preserves alpha when setting other rgba channels with fractional values', () => {
         const color = chroma.rgb(10.25, 20.5, 30.75, 0.4);
         expect(color.set('rgba.g', '*2').rgba(false)).toEqual([10.25, 41, 30.75, 0.4]);

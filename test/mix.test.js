@@ -18,6 +18,13 @@ describe('Some tests for chroma.color()', () => {
         expect(chroma.mix(red, blue, 0.25, 'rgb').hex()).toBe('#bf0040');
     });
 
+    it('reports clipping when an OKLCH mix leaves the RGB gamut', () => {
+        const result = chroma.mix('red', 'blue', 0.5, 'oklch');
+        expect(result.hex()).toBe('#ba00c2');
+        expect(result.clipped()).toBe(true);
+        expect(result._rgb._unclipped[1]).toBeLessThan(0);
+    });
+
     it('alternative mix syntax', () => {
         const result = chroma.mix('red', 'blue', 0.25, 'rgb');
         expect(result.hex()).toBe('#bf0040');
